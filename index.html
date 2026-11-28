@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Critter Company: Treetop Trouble</title>
+<title>Candy City</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
 <style>
 :root{--ink:#1d1147;--sun:#ffc83d;--pop:#ff5a8a;--violet:#6a4cff;--mint:#7ff0dc;--paper:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
@@ -9,7 +9,7 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;overflow:hidden;background:#12082e;color:#fff;font:600 16px/1.4 system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,button{font-family:"Lilita One",system-ui,sans-serif;font-weight:400}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 30% 20%,#7b4dff,#2a0f63 60%,#12082e);transition:opacity .6s;z-index:5}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 30% 20%,#ff8ad1,#a23cff 55%,#2b0b6b);transition:opacity .6s;z-index:5}
 .screen[hidden]{display:none}.screen.out{opacity:0;pointer-events:none}
 h1{margin:0;font-size:clamp(44px,12vw,104px);line-height:.9;color:var(--sun);text-shadow:0 6px 0 var(--pop),0 12px 0 var(--ink);transform:rotate(-3deg)}
 .bar{width:min(420px,80vw);height:22px;border-radius:99px;background:#0003;border:3px solid var(--ink);overflow:hidden}
@@ -27,15 +27,15 @@ h1{margin:0;font-size:clamp(44px,12vw,104px);line-height:.9;color:var(--sun);tex
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="load" class="screen"><h1>CRITTER<br>COMPANY</h1><div class="bar"><i id="fill"></i></div><small id="stage">Starting up</small><p id="tip"></p></div>
+<div id="load" class="screen"><svg viewBox="0 0 100 130" width="92" role="img" aria-label="Candy City logo"><rect x="46" y="72" width="8" height="56" rx="4" fill="#fff"/><circle cx="50" cy="42" r="38" fill="#ff5a8a" stroke="#1d1147" stroke-width="5"/><path d="M50 42c0-5 5-5 5 0s-9 9-14 0 5-18 19-13 15 22 3 31-32 3-32-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h1>CANDY<br>CITY</h1><div class="bar"><i id="fill"></i></div><small id="stage">Starting up</small><p id="tip"></p></div>
 <div id="menu" class="screen" hidden>
-<h1>TREETOP<br>TROUBLE</h1>
-<p style="max-width:440px;margin:0">Swing your arms to grab, climb and launch. Touch a critter with your hands to tag it.</p>
-<div class="row" id="chips" role="radiogroup" aria-label="Critter colour"></div>
+<svg viewBox="0 0 100 130" width="92" role="img" aria-label="Candy City logo"><rect x="46" y="72" width="8" height="56" rx="4" fill="#fff"/><circle cx="50" cy="42" r="38" fill="#ff5a8a" stroke="#1d1147" stroke-width="5"/><path d="M50 42c0-5 5-5 5 0s-9 9-14 0 5-18 19-13 15 22 3 31-32 3-32-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h1>CANDY<br>CITY</h1>
+<p style="max-width:440px;margin:0">Swing your arms to grab, climb and launch. Use the computer by the spawn to join games and change settings.</p>
+
 <div class="row"><button class="btn pop" id="vr" disabled>Enter VR</button><button class="btn" id="desk">Play on desktop</button><button class="btn alt" id="mic">Turn on voice chat</button></div>
 <small id="note">Checking for a VR headset</small>
 <small>Fan-made tribute. Not affiliated with Animal Company or Another Axiom.</small></div>
-<div id="hud" hidden><span class="pill" id="who">Solo</span><span class="pill" id="score">Tags 0</span><button class="btn alt" id="mic2" style="font-size:16px;padding:6px 16px">Mic off</button></div>
+<div id="hud" hidden><span class="pill" id="who">Solo</span><button class="btn alt" id="mic2" style="font-size:16px;padding:6px 16px">Mic off</button></div>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -57,14 +57,14 @@ function sign(t,x,y,z,ry){const cv=document.createElement('canvas');cv.width=512
 function overlap(c,r){let best=null,bd=r*r;for(const b of boxes){const q=new V(Math.max(b.min.x,Math.min(c.x,b.max.x)),Math.max(b.min.y,Math.min(c.y,b.max.y)),Math.max(b.min.z,Math.min(c.z,b.max.z)));const d=c.clone().sub(q),l=d.lengthSq();if(l<bd){best={q,n:l>1e-10?d.normalize():new V(0,1,0),b};bd=l}}return best}
 function cast(s,r,m,single){const n=Math.max(1,Math.ceil(m.length()/.04));for(let i=0;i<=n;i++){const h=overlap(s.clone().addScaledVector(m,i/n),r*P.prec);if(h){const p=h.q.clone().addScaledVector(h.n,r),sl=h.b.slip??(single?.001:P.slide),rest=s.clone().add(m).sub(p);rest.addScaledVector(h.n,-rest.dot(h.n)).multiplyScalar(sl);p.add(rest);const h2=overlap(p,r*P.prec);if(h2)p.copy(h2.q).addScaledVector(h2.n,r);return{p,n:h.n}}}return null}
 const ctl=[0,1].map(i=>{const c=R.xr.getController(i);dolly.add(c);return c}),hand=[0,0];
-ctl.forEach((c,i)=>c.addEventListener('connected',e=>{hand[i]=e.data.handedness==='left'?0:1}));
+ctl.forEach((c,i)=>c.addEventListener('connected',e=>{hand[i]=e.data.handedness==='left'?0:1;c.userData.gp=e.data.gamepad;c.userData.hd=e.data.handedness}));
 const H=[0,1].map(()=>({last:new V(),was:false,col:false,first:new V()})),fol=[0,1].map(()=>{const m=new THREE.Mesh(sp(.06),mat(0xffc83d));S.add(m);return m});
 const hist=Array.from({length:P.hist},()=>new V()),avg=new V(),vel=new V(),lastPos=new V(),lastHead=new V();let hi=0,vrReady=false,grounded=false;
 const wp=o=>o.getWorldPosition(new V());
 const ctlOf=i=>ctl.find((c,j)=>hand[j]===i)||ctl[i];
 function hw(i){const o=wp(ctlOf(i)),h=wp(cam),d=o.clone().sub(h);return d.length()<P.arm?o:h.add(d.setLength(P.arm))}
 function bodyPush(){const h=wp(cam),pts=R.xr.isPresenting?[[0,.15],[-.5,.2]]:[[0,.15],[-.5,.2],[-.95,.25]];grounded=false;for(const[o,r]of pts){const c=h.clone();c.y+=o;const x=overlap(c,r);if(x){dolly.position.addScaledVector(x.n,r-c.distanceTo(x.q));if(x.n.y>.5){grounded=true;if(vel.y<0)vel.y=0}}}if(dolly.position.y<-15){dolly.position.set(0,0,7);vel.set(0,0,0);vrReady=false}}
-function vrLoco(dt){const cur=[hw(0),hw(1)];if(!vrReady){H.forEach((h,i)=>h.last.copy(cur[i]));lastHead.copy(wp(cam));lastPos.copy(dolly.position);vrReady=true}
+function vrLoco(dt){turnInput(dt);const wasAny=H[0].was||H[1].was;const cur=[hw(0),hw(1)];if(!vrReady){H.forEach((h,i)=>h.last.copy(cur[i]));lastHead.copy(wp(cam));lastPos.copy(dolly.position);vrReady=true}
 const g=new V(0,-2*9.8*dt*dt,0),mv=new V();
 H.forEach((h,i)=>{h.col=false;h.first.set(0,0,0);const hit=cast(h.last,P.minRay,cur[i].clone().sub(h.last).add(g),true);if(hit){h.first.copy(h.was?h.last.clone().sub(cur[i]):hit.p.clone().sub(cur[i]));vel.set(0,0,0);h.col=true}});
 const both=(H[0].col||H[0].was)&&(H[1].col||H[1].was);mv.add(H[0].first).add(H[1].first);if(both)mv.multiplyScalar(.5);
@@ -73,41 +73,95 @@ dolly.position.add(mv);dolly.updateMatrixWorld(true);lastHead.copy(wp(cam));
 const c2=[hw(0),hw(1)];H.forEach((h,i)=>{const hit=cast(h.last,P.minRay,c2[i].clone().sub(h.last),!both);if(hit){h.last.copy(hit.p);h.col=true}else h.last.copy(c2[i])});
 hi=(hi+1)%P.hist;const cv=dolly.position.clone().sub(lastPos).divideScalar(dt);avg.add(cv.clone().sub(hist[hi]).divideScalar(P.hist));hist[hi].copy(cv);lastPos.copy(dolly.position);
 if(H[0].col||H[1].col){const m=avg.length();if(m>P.vLim)vel.copy(m*P.jm>P.maxJ?avg.clone().normalize().multiplyScalar(P.maxJ):avg.clone().multiplyScalar(P.jm))}
-H.forEach((h,i)=>{if(h.col&&c2[i].distanceTo(h.last)>P.unstick){h.last.copy(c2[i]);h.col=false}fol[i].position.copy(h.last);h.was=h.col});
-vel.y-=9.8*dt;dolly.position.addScaledVector(vel,dt);bodyPush()}
+H.forEach((h,i)=>{if(h.col&&c2[i].distanceTo(h.last)>P.unstick){h.last.copy(c2[i]);h.col=false}fol[i].position.copy(h.last);if(h.col&&!h.was)tap(i);h.was=h.col});
+if(wasAny&&!(H[0].col||H[1].col)&&vel.length()>3)sfx('whoosh');vel.y-=9.8*dt;dolly.position.addScaledVector(vel,dt);bodyPush()}
 // ---- Desktop fallback ----
 const k={};let yaw=0,pitch=0;addEventListener('keydown',e=>k[e.code]=1);addEventListener('keyup',e=>k[e.code]=0);
 addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movementX*.0025;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0025))}});
-$('#c').addEventListener('click',()=>{if(running&&!R.xr.isPresenting)$('#c').requestPointerLock?.()});
+$('#c').addEventListener('click',()=>{if(running&&!R.xr.isPresenting){if(document.pointerLockElement)pressCenter();else $('#c').requestPointerLock?.()}});
 function deskLoco(dt){const f=(k.KeyW?1:0)-(k.KeyS?1:0),s=(k.KeyD?1:0)-(k.KeyA?1:0),d=new V(s,0,-f).applyAxisAngle(UP,yaw).multiplyScalar(4.5),a=Math.min(1,dt*10);vel.x+=(d.x-vel.x)*a;vel.z+=(d.z-vel.z)*a;vel.y-=9.8*dt;if(k.Space&&grounded)vel.y=6.5;dolly.position.addScaledVector(vel,dt);bodyPush();dolly.rotation.y=yaw;cam.rotation.x=pitch;fol.forEach((f,i)=>f.position.copy(wp(cam)).add(new V(i?.3:-.3,-.8,-.3).applyAxisAngle(UP,yaw)))}
 // ---- Critters, map, bots ----
 const COL=[0xff8a3d,0x6a4cff,0x2fd6a3,0xff5a8a];let myCol=0;
 function critter(c){const g=new THREE.Group(),m=mat(c),dk=mat(0x1d1147),add=(geo,mt,x,y,z)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);g.add(o);return o};add(sp(.15),m,0,0,0);add(sp(.06),m,-.13,.13,0);add(sp(.06),m,.13,.13,0);add(sp(.03),dk,-.06,.03,-.13);add(sp(.03),dk,.06,.03,-.13);add(sp(.2),m,0,-.5,0);return{g,l:add(sp(.07),m,-.35,-.4,0),r:add(sp(.07),m,.35,-.4,0)}}
-function buildMap(){const gc=document.createElement('canvas');gc.width=gc.height=64;const g=gc.getContext('2d');g.fillStyle='#58c25a';g.fillRect(0,0,64,64);g.fillStyle='#4fb352';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(gc);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(40,40);t.magFilter=THREE.NearestFilter;
-box(0,-.5,0,80,1,80,0xffffff).material.map=t;
-[[0,-30,60,1],[0,30,60,1],[-30,0,1,60],[30,0,1,60]].forEach(([x,z,w,d],i)=>box(i<2?0:x,3,i<2?z:0,i<2?60:1,6,i<2?1:60,0x6a4cff));
-for(let i=0;i<6;i++){const a=i/6*6.283,x=Math.cos(a)*17,z=Math.sin(a)*17;box(x,4,z,1.6,8,1.6,0x8a5a3c);box(x,8.4,z,7,.8,7,0x2fa84f);const b=new THREE.Mesh(sp(2.2),mat(0x3fc45f));b.position.set(x,10,z);S.add(b)}
-box(0,7,0,3,14,3,0xff8a3d);box(0,14.2,0,6,.6,6,0xffc83d);
-for(let i=0;i<10;i++){const a=i*.7;box(Math.cos(a)*6.5,1+i*1.35,Math.sin(a)*6.5,2.4,.5,2.4,[0xff5a8a,0xffc83d,0x7ff0dc][i%3])}
-box(-14,.06,10,10,.12,10,0x9fe8ff,.9);sign('ICE RINK',-14,1.6,5,0);
-[[-20,-14,9],[22,-8,11],[-8,-22,7],[10,22,12],[24,18,8]].forEach(([x,z,y],i)=>box(x,y,z,4.5,.6,4.5,[0xff5a8a,0x7ff0dc,0xffc83d][i%3]));
-sign('SWING YOUR ARMS',0,2.2,2,0);sign('CLIMB THE TOWER',0,3.2,-6,0);
-const L=mat(0xffe27a);L.emissive=new THREE.Color(0xffc83d);for(let i=0;i<26;i++){const m=new THREE.Mesh(sp(.25),new THREE.MeshBasicMaterial({color:0xffe27a}));m.position.set(Math.random()*50-25,3+Math.random()*10,Math.random()*50-25);S.add(m)}
-for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(12,2,6),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set(Math.random()*90-45,32+Math.random()*8,Math.random()*90-45);S.add(m)}}
-// ---- CandyGorilla.glb avatar: Head bone follows the headset, hand bones follow the locomotion hand followers ----
-let GLB=null,ava=null;const Y180=new THREE.Quaternion().setFromAxisAngle(UP,Math.PI);
+function col(x,y,z,w,h,d,slip){boxes.push({min:new V(x-w/2,y-h/2,z-d/2),max:new V(x+w/2,y+h/2,z+d/2),slip})}
+function lolly(g,x,y,r){g.fillStyle='#fff';g.fillRect(x-r*.1,y+r*.6,r*.2,r*1.2);g.fillStyle='#ff5a8a';g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=r*.16;g.lineCap='round';g.beginPath();for(let a=0;a<12;a+=.2){const q=r*.9*a/12;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.stroke();g.strokeStyle='#1d1147';g.lineWidth=r*.1;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke()}
+function buildMap(){const tx=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t},M=t=>new THREE.MeshLambertMaterial({map:t}),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);S.add(o);return o};
+S.background=new THREE.Color(0xffc2ec);S.fog.color.set(0xffc2ec);S.fog.near=35;S.fog.far=115;
+const sky=tx(2,256,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#b58cff');q.addColorStop(.5,'#ff9de0');q.addColorStop(1,'#ffe9f7');g.fillStyle=q;g.fillRect(0,0,w,h)});add(new THREE.SphereGeometry(150,16,12),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,fog:false}),0,0,0);
+box(0,-.5,0,100,1,100,0xffffff).material.map=tx(64,64,g=>{g.fillStyle='#ffb3e6';g.fillRect(0,0,64,64);g.fillStyle='#ffe3f6';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)},50,50);
+[[0,-50,100,1],[0,50,100,1],[-50,0,1,100],[50,0,1,100]].forEach(([x,z,w,d])=>box(x,4,z,w,8,d,0xff8ad1));
+// cake tower
+box(0,1.5,-8,9,3,9,0xffd1e8);box(0,4.5,-8,6.4,3,6.4,0xfff0b3);box(0,7.5,-8,3.8,3,3.8,0xff8ad1);box(0,9.4,-8,2.6,.4,2.6,0xffffff);add(sp(.6),mat(0xff2b55),0,10.1,-8);
+// candy canes
+const cane=tx(32,64,g=>{g.fillStyle='#fff';g.fillRect(0,0,32,64);g.fillStyle='#ff3b6b';for(let i=-2;i<4;i++){g.beginPath();g.moveTo(0,i*16);g.lineTo(32,i*16+16);g.lineTo(32,i*16+32);g.lineTo(0,i*16+16);g.fill()}},1,3);
+for(let i=0;i<8;i++){const a=i/8*6.283+.4,x=Math.cos(a)*24,z=Math.sin(a)*24-4;add(new THREE.CylinderGeometry(.7,.7,10,12),M(cane),x,5,z);col(x,5,z,1.4,10,1.4);box(x,10.2,z,3.2,.4,3.2,[0xffffff,0xffc83d,0x7ff0dc,0xb58cff][i%4])}
+// lollipop trees
+const sw=tx(128,128,g=>{for(let i=0;i<12;i++){g.fillStyle=i%2?'#fff':['#ff5a8a','#7ff0dc','#ffc83d'][(i/2)%3|0];g.beginPath();g.moveTo(64,64);g.arc(64,64,64,i*.5236,(i+1)*.5236);g.fill()}});
+for(let i=0;i<6;i++){const a=i/6*6.283,x=Math.cos(a)*36,z=Math.sin(a)*36-4;box(x,3,z,.4,6,.4,0xffffff);add(new THREE.CylinderGeometry(3,3,.5,24),M(sw),x,6.25,z);col(x,6.25,z,5.2,.5,5.2)}
+// donuts, cupcakes, icing rink
+[[-12,6,-26],[16,9,-22],[-32,8,6],[32,11,10],[0,15,-34]].forEach(([x,y,z],i)=>{add(new THREE.TorusGeometry(1.7,.7,10,20),mat(0xe8a76a),x,y,z).rotation.x=Math.PI/2;add(new THREE.TorusGeometry(1.7,.74,10,20),mat([0xff5a8a,0x7ff0dc,0xffc83d][i%3]),x,y+.2,z).rotation.x=Math.PI/2;col(x,y+.3,z,4.4,.9,4.4)});
+[[-28,-18],[28,-16],[-26,24],[28,26]].forEach(([x,z],i)=>{box(x,1.5,z,4,3,4,[0xffc83d,0x7ff0dc,0xff8ad1,0xb58cff][i]);add(sp(2.4),mat(0xffffff),x,3.8,z);col(x,3.9,z,3.6,2.2,3.6);box(x,5.4,z,.6,.6,.6,0xff2b55)});
+box(-18,.06,14,12,.12,12,0xbdf3ff,.9);sign('ICING RINK',-18,1.7,8,0);sign('SWING YOUR ARMS',5,2.2,5,0);
+[[-62,-62,12],[62,-52,10],[0,-78,16],[-72,30,10],[72,40,13]].forEach(([x,z,r],i)=>add(new THREE.SphereGeometry(r,16,10,0,6.283,0,1.571),mat([0xff9de0,0x9ff0dc,0xffe27a][i%3]),x,0,z));
+const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.35,.03,.12),mat(0xffffff),160),mx=new THREE.Matrix4(),cl=new THREE.Color();for(let i=0;i<160;i++){mx.makeRotationY(Math.random()*6.28).setPosition(Math.random()*90-45,.02,Math.random()*90-45);im.setMatrixAt(i,mx);im.setColorAt(i,cl.setHSL(Math.random(),.9,.65))}S.add(im);
+for(let i=0;i<30;i++)add(sp(.3),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(Math.random(),.9,.65)}),Math.random()*70-35,3+Math.random()*12,Math.random()*70-35);
+for(let i=0;i<9;i++){const c=add(sp(7),new THREE.MeshBasicMaterial({color:i%2?0xffffff:0xffd6f2}),Math.random()*120-60,34+Math.random()*8,Math.random()*120-60);c.scale.set(1.6,.5,1)}}
+// computer kiosk (poke the screen with a hand, or click it on desktop)
+let mon,mg,mt,btns=[],hov=-1,mode='solo';const prs=[false,false],HUES=[0,45,90,135,180,225,270,315];
+function buildComputer(){box(0,.44,3.4,2.4,.88,.8,0xff8ad1);const kb=new THREE.Mesh(new THREE.BoxGeometry(.9,.04,.3),mat(0x1d1147));kb.position.set(0,.9,3.65);S.add(kb);
+const mc=document.createElement('canvas');mc.width=1024;mc.height=640;mg=mc.getContext('2d');mt=new THREE.CanvasTexture(mc);
+mon=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1),new THREE.MeshBasicMaterial({map:mt}));mon.position.set(0,1.55,3.1);S.add(mon);
+[[1.72,1.12,.08,1.55,3.06],[.2,.3,.1,1,3.06]].forEach(([w,h,d,y,z])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(0x1d1147));m.position.set(0,y,z);S.add(m)});drawUI()}
+function drawUI(){if(!mg)return;const g=mg,F=n=>n+'px "Lilita One",system-ui,sans-serif';g.fillStyle='#2a0f63';g.fillRect(0,0,1024,640);lolly(g,60,46,30);g.textAlign='left';g.fillStyle='#ffc83d';g.font=F(54);g.fillText('CANDY CITY',112,68);g.fillStyle='#7ff0dc';g.font=F(28);g.fillText('Lobby: '+{solo:'Solo',bots:'Bots',online:'Online players'}[mode],640,66);
+['Play','Mic','Turn stick','Turn type','Smoothness','Colour'].forEach((t,i)=>{g.fillStyle='#fff';g.font=F(34);g.fillText(t,30,160+i*90)});
+btns=[];const Bt=(x,y,w,h,t,f,on,c)=>btns.push({x,y,w,h,t,f,on,c}),mo=mic&&mic.getAudioTracks()[0].enabled;
+Bt(300,112,200,70,'Solo',()=>setMode('solo'),mode==='solo');Bt(520,112,200,70,'Bots',()=>setMode('bots'),mode==='bots');Bt(740,112,200,70,'Online',()=>setMode('online'),mode==='online');
+Bt(300,202,200,70,mo?'On':'Off',()=>toggleMic(),mo);
+Bt(300,292,200,70,'Left',()=>ST.turnHand='left',ST.turnHand==='left');Bt(520,292,200,70,'Right',()=>ST.turnHand='right',ST.turnHand==='right');
+Bt(300,382,200,70,'Smooth',()=>ST.snap=false,!ST.snap);Bt(520,382,200,70,'Snap',()=>ST.snap=true,ST.snap);
+Bt(300,472,100,70,'-',()=>ST.smooth=Math.max(0,ST.smooth-1));Bt(620,472,100,70,'+',()=>ST.smooth=Math.min(10,ST.smooth+1));
+HUES.forEach((h,i)=>Bt(300+i*84,562,76,70,'',()=>{ST.hue=h;ava?.setHue(h)},ST.hue===h,'#'+fur(h).getHexString()));
+btns.forEach((b,i)=>{g.fillStyle=b.c||(b.on?'#ffc83d':i===hov?'#ff5a8a':'#4b2a99');g.fillRect(b.x,b.y,b.w,b.h);if(b.c&&b.on){g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(b.x+4,b.y+4,b.w-8,b.h-8)}if(b.t){g.textAlign='center';g.fillStyle=b.on?'#1d1147':'#fff';g.font=F(36);g.fillText(b.t,b.x+b.w/2,b.y+48)}});
+g.textAlign='center';g.fillStyle='#fff';g.font=F(40);g.fillText(ST.smooth+' / 10',510,520);mt.needsUpdate=true}
+function press(k){const b=btns[k];if(!b)return;b.f();sfx('click');save();drawUI()}
+const rc=new THREE.Raycaster();function pressCenter(){if(!mon)return;rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObject(mon)[0];if(h?.uv&&h.distance<4){const px=h.uv.x*1024,py=(1-h.uv.y)*640;press(btns.findIndex(b=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h))}}
+function pokeUpdate(){if(!mon||!R.xr.isPresenting)return;let h=-1;fol.forEach((f,i)=>{const p=mon.worldToLocal(f.position.clone());if(Math.abs(p.x)<.8&&Math.abs(p.y)<.5&&p.z>-.04&&p.z<.08){const px=(p.x/1.6+.5)*1024,py=(.5-p.y)*640,k=btns.findIndex(b=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h);if(k>=0){h=k;if(p.z<.035&&!prs[i]){prs[i]=true;press(k);haptic(i)}}}if(p.z>.06||Math.abs(p.x)>.8)prs[i]=false});if(h!==hov){hov=h;if(h>=0)sfx('hover');drawUI()}}
+// ---- CandyGorilla.glb avatar: texture recolour, head-cull shader, torso tracking, 2-bone IK arms ----
+const ST=Object.assign({turnHand:'right',snap:false,smooth:5,hue:0},(()=>{try{return JSON.parse(localStorage.getItem('cc')||'{}')}catch(e){return{}}})()),save=()=>{try{localStorage.setItem('cc',JSON.stringify(ST))}catch(e){}};
+let GLB=null,ava=null;const Y180=new THREE.Quaternion().setFromAxisAngle(UP,Math.PI),RC={},wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function loadGLB(){return new Promise(res=>{try{new THREE.GLTFLoader().parse(Uint8Array.from(atob(GLB_B64),c=>c.charCodeAt(0)).buffer,'',g=>{GLB=g.scene;res()},()=>res())}catch(e){res()}})}
-function gorilla(ci,mine){if(!GLB)return null;const o=THREE.SkeletonUtils.clone(GLB),w=new THREE.Group(),B={},pq=new THREE.Quaternion(),tq=new THREE.Quaternion();o.rotation.y=Math.PI;w.add(o);S.add(w);
-o.traverse(n=>{if(n.isBone)B[n.name]=n;if(n.isMesh){n.frustumCulled=false;n.material=n.material.clone();n.material.color.set(0xffffff).lerp(new THREE.Color(COL[ci|0]),.3)}});
-w.updateMatrixWorld(true);const sw=w.worldToLocal(B.LeftHand.getWorldPosition(new V())).x>0,bl=sw?B.RightHand:B.LeftHand,br=sw?B.LeftHand:B.RightHand,put=(b,t)=>b.position.copy(b.parent.worldToLocal(t.clone()));
-return{upd(h,q,L,R,yaw){w.rotation.y=yaw;w.position.set(0,0,0);w.position.copy(h).sub(B.Head.getWorldPosition(new V()));w.updateMatrixWorld(true);B.Head.parent.getWorldQuaternion(pq);B.Head.quaternion.copy(pq.invert().multiply(tq.copy(q).multiply(Y180)));B.Head.scale.setScalar(mine?.001:1);put(bl,L);put(br,R)},rm(){S.remove(w)}}}
-function avaUpdate(){if(!ava)return;const Q=cam.getWorldQuaternion(new THREE.Quaternion());ava.upd(wp(cam),Q,fol[0].position,fol[1].position,new THREE.Euler().setFromQuaternion(Q,'YXZ').y)}
+function recolor(map,hue){if(!hue)return map;const k=map.uuid+hue;if(RC[k])return RC[k];const im=map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.filter='hue-rotate('+hue+'deg) saturate(1.15)';g.drawImage(im,0,0);const t=new THREE.CanvasTexture(c);t.flipY=false;t.encoding=map.encoding;t.wrapS=map.wrapS;t.wrapT=map.wrapT;t.userData.c=c;return RC[k]=t}
+function fur(hue){const c=new THREE.Color(0xb98a5a);let got=0;GLB?.traverse(n=>{if(!got&&n.isMesh&&n.material.map){got=1;const t=recolor(n.material.map,hue),x=document.createElement('canvas').getContext('2d');x.canvas.width=x.canvas.height=1;x.drawImage(t.userData.c||t.image,0,0,1,1);const d=x.getImageData(0,0,1,1).data;c.setRGB(d[0]/255,d[1]/255,d[2]/255)}});return c}
+function gorilla(hue,mine){if(!GLB)return null;const o=THREE.SkeletonUtils.clone(GLB),w=new THREE.Group(),Bn={},U={value:new V(0,-99,0)},pq=new THREE.Quaternion(),tq=new THREE.Quaternion(),mats=[];let by=null;o.rotation.y=Math.PI;w.add(o);S.add(w);
+o.traverse(n=>{if(n.isBone)Bn[n.name]=n;if(n.isMesh){n.frustumCulled=false;const m=n.material=n.material.clone();m.userData.m0=m.map;mats.push(m);
+if(mine)m.onBeforeCompile=s=>{s.uniforms.uCam=U;s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');s.fragmentShader='uniform vec3 uCam;varying vec3 vWp;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(distance(vWp,uCam)<.24)discard;')}}});
+const arm=new THREE.MeshStandardMaterial({roughness:.8}),mk=()=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,1,10),arm),b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.045,1,10),arm),e=new THREE.Mesh(sp(.06),arm);a.frustumCulled=b.frustumCulled=false;S.add(a,b,e);return{a,b,e}},A=[mk(),mk()];
+w.updateMatrixWorld(true);const sw=w.worldToLocal(Bn.LeftHand.getWorldPosition(new V())).x>0,bl=sw?Bn.RightHand:Bn.LeftHand,br=sw?Bn.LeftHand:Bn.RightHand,put=(b,t)=>b.position.copy(b.parent.worldToLocal(t.clone()));
+const seg=(m,p,q)=>{const d=q.clone().sub(p),l=d.length();m.position.copy(p).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(UP,d.divideScalar(l||1));m.scale.set(1,l,1)};
+function ik(ar,sh,T,side){const d0=T.clone().sub(sh);let d=d0.length();const Ln=Math.max(.45,d/2*1.02),dir=d0.divideScalar(d||1);d=Math.min(d,2*Ln-1e-3);const x=d/2,hh=Math.sqrt(Math.max(0,Ln*Ln-x*x)),pole=new V(side*.5,-1,.35).applyQuaternion(w.quaternion);pole.addScaledVector(dir,-pole.dot(dir)).normalize();const el=sh.clone().addScaledVector(dir,x).addScaledVector(pole,hh);seg(ar.a,sh,el);seg(ar.b,el,T);ar.e.position.copy(el)}
+const api={setHue(h){mats.forEach(m=>{if(m.userData.m0)m.map=recolor(m.userData.m0,h)});arm.color.copy(fur(h)).convertSRGBToLinear()},
+upd(h,q,L,R){const hy=new THREE.Euler().setFromQuaternion(q,'YXZ').y,m=L.clone().add(R).multiplyScalar(.5).sub(h);let ty=hy;if(m.x*m.x+m.z*m.z>.09)ty=hy+.4*wrap(Math.atan2(-m.x,-m.z)-hy);by=by===null?ty:by+wrap(ty-by)*.15;
+const ln=new V(m.x,0,m.z).applyAxisAngle(UP,-by),a=Math.max(-.35,Math.min(.35,-ln.z*.22)),b=Math.max(-.35,Math.min(.35,ln.x*.22));
+w.rotation.set(-a,by,-b,'YXZ');w.position.set(0,0,0);w.position.copy(h).sub(Bn.Head.getWorldPosition(new V()));w.updateMatrixWorld(true);
+Bn.Head.parent.getWorldQuaternion(pq);Bn.Head.quaternion.copy(pq.invert().multiply(tq.copy(q).multiply(Y180)));put(bl,L);put(br,R);
+const sh=s=>h.clone().add(new V(s*.2,-.32,0).applyQuaternion(w.quaternion));ik(A[0],sh(-1),L,-1);ik(A[1],sh(1),R,1);if(mine)U.value.copy(h)},
+rm(){S.remove(w);A.forEach(x=>S.remove(x.a,x.b,x.e))}};api.setHue(hue|0);return api}
+function avaUpdate(){if(!ava)return;ava.upd(wp(cam),cam.getWorldQuaternion(new THREE.Quaternion()),fol[0].position,fol[1].position)}
 const bots=[];const rpt=()=>{const a=Math.random()*6.28,r=4+Math.random()*20;return new V(Math.cos(a)*r,1.3,Math.sin(a)*r)};
-function buildBots(){for(let i=0;i<6;i++){const av=gorilla(i%4);if(!av)return;bots.push({av,pos:rpt(),t:rpt(),yaw:0})}}
-let score=0,tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1400)}
-function botsUpdate(dt,time){const pts=fol.map(f=>f.position);for(const b of bots){const d=b.t.clone().sub(b.pos);d.y=0;if(d.length()<.5)b.t=rpt();else{b.pos.addScaledVector(d.normalize(),2*dt);b.yaw=Math.atan2(-d.x,-d.z)}b.pos.y=1.15+Math.sin(time*4)*.04;
-const sw=Math.sin(time*6)*.2,hd=(x,z)=>b.pos.clone().add(new V(x,-.8,z).applyAxisAngle(UP,b.yaw));b.av.upd(b.pos,new THREE.Quaternion().setFromAxisAngle(UP,b.yaw),hd(-.3,-sw),hd(.3,sw),b.yaw);
-if(pts.some(p=>p.distanceTo(b.pos)<.7)){score++;$('#score').textContent='Tags '+score;toast('Tagged!');b.pos.copy(rpt());b.t=rpt()}}}
+function spawnBots(){clearBots();for(let i=0;i<6;i++){const av=gorilla(i*60+30);if(av)bots.push({av,pos:rpt(),t:rpt(),yaw:0})}}
+function clearBots(){bots.splice(0).forEach(b=>b.av.rm())}
+function botsUpdate(dt,time){for(const b of bots){const d=b.t.clone().sub(b.pos);d.y=0;if(d.length()<.5)b.t=rpt();else{b.pos.addScaledVector(d.normalize(),2*dt);b.yaw=Math.atan2(-d.x,-d.z)}b.pos.y=1.15+Math.sin(time*4)*.04;const sw=Math.sin(time*6)*.2,hd=(x,z)=>b.pos.clone().add(new V(x,-.8,z).applyAxisAngle(UP,b.yaw));b.av.upd(b.pos,new THREE.Quaternion().setFromAxisAngle(UP,b.yaw),hd(-.3,-sw),hd(.3,sw))}}
+async function setMode(m){mode=m;clearBots();if(m==='bots')spawnBots();if(m==='online'){if(!room)await initRoom();toast(room?'Joined the online lobby':'Online needs the claude.ai room feature')}else for(const id in av){av[id].rm?av[id].rm():S.remove(av[id].g);delete av[id]}drawUI()}
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1600)}
+// Oculus-style soft UI sounds, synthesised with WebAudio
+function tone(f,f2,d,type='sine',v=.12,delay=0){if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,f0,f1,v){if(!ac)return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(ac.destination);s.start()}
+const SFX={hover:()=>tone(1200,1400,.05,'sine',.05),click:()=>{tone(700,1000,.08,'sine',.14);tone(1400,2000,.1,'triangle',.06,.03)},tick:()=>tone(900,900,.04,'sine',.08),tap:()=>{tone(200,90,.09,'sine',.18);noise(.04,1500,800,.05)},whoosh:()=>noise(.4,300,2200,.18),chime:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.5,'sine',.1,i*.1))};
+const sfx=n=>{try{if(ac?.state==='suspended')ac.resume();SFX[n]()}catch(e){}};
+function haptic(i){try{ctlOf(i).userData.gp?.hapticActuators?.[0]?.pulse(.4,35)}catch(e){}}function tap(i){sfx('tap');haptic(i)}
+// Turning, like Player.Turn(): rotate the rig around the head and rotate stored velocities
+function turn(deg){const r=deg*Math.PI/180,hp=wp(cam),rot=v=>v.sub(hp).applyAxisAngle(UP,r).add(hp);dolly.position.copy(rot(dolly.position.clone()));dolly.rotation.y+=r;dolly.updateMatrixWorld(true);vel.applyAxisAngle(UP,r);avg.applyAxisAngle(UP,r);hist.forEach(v=>v.applyAxisAngle(UP,r));H.forEach(h=>rot(h.last));lastHead.copy(wp(cam));lastPos.copy(dolly.position)}
+let latch=false,tv=0;function turnInput(dt){const c=ctl.find(c=>c.userData.hd===ST.turnHand),gp=c?.userData.gp;if(!gp)return;const x=gp.axes[2]??gp.axes[0]??0;if(ST.snap){if(Math.abs(x)>.7){if(!latch){turn(x>0?-45:45);latch=true;sfx('tick')}}else if(Math.abs(x)<.3)latch=false}else{tv+=((Math.abs(x)>.15?-x*140:0)-tv)*Math.min(1,dt*(14-ST.smooth*1.2));turn(tv*dt)}}
 // ---- Multiplayer + proximity voice (room capability; WebRTC mesh signalled through room events) ----
 let room=null,mic=null,ac=null;const pcs={},pans={},av={};
 const myId=()=>room?.peers().find(p=>p.isMe)?.peer;
@@ -119,30 +173,29 @@ async function onSig(m){const d=m.data;if(m.isMe||!d||d.to!==myId())return;const
 async function initRoom(){try{room=await window.claude?.use('room');if(!room)return;room.on('sig',onSig);room.onPeers(()=>syncPeers());syncPeers()}catch(e){room=null}}
 function syncPeers(){const me=myId(),ids=new Set();for(const p of room.peers()){if(p.isMe)continue;ids.add(p.peer);if(!pcs[p.peer]&&me&&me<p.peer)mkpc(p.peer,true)}
 for(const id in av)if(!ids.has(id)){av[id].rm?av[id].rm():S.remove(av[id].g);delete av[id];pcs[id]?.close();delete pcs[id];delete pans[id]}$('#who').textContent=ids.size?`${ids.size+1} players`:'Solo'}
-function peersUpdate(){if(!room)return;for(const p of room.peers()){const s=p.presence?.s;if(p.isMe||!s)continue;let a=av[p.peer];if(!a){a=av[p.peer]=gorilla(s[10])||critter(COL[s[10]|0]);if(a.g)S.add(a.g)}const hp=new V(s[0],s[1],s[2]);if(a.upd){const rl=i=>hp.clone().add(new V(s[i],s[i+1],s[i+2]).applyAxisAngle(UP,s[3]));a.upd(hp,new THREE.Quaternion().setFromAxisAngle(UP,s[3]),rl(4),rl(7),s[3])}else{a.g.position.copy(hp);a.g.rotation.y=s[3];a.l.position.set(s[4],s[5],s[6]);a.r.position.set(s[7],s[8],s[9])}const pn=pans[p.peer];if(pn){pn.positionX.value=s[0];pn.positionY.value=s[1];pn.positionZ.value=s[2]}}
+function peersUpdate(){if(!room||mode!=='online')return;for(const p of room.peers()){const s=p.presence?.s;if(p.isMe||!s)continue;let a=av[p.peer];if(!a){a=av[p.peer]=gorilla(s[10])||critter(COL[s[10]|0]);if(a.g)S.add(a.g)}const hp=new V(s[0],s[1],s[2]);if(a.upd){const rl=i=>hp.clone().add(new V(s[i],s[i+1],s[i+2]).applyAxisAngle(UP,s[3]));a.upd(hp,new THREE.Quaternion().setFromAxisAngle(UP,s[3]),rl(4),rl(7),s[3])}else{a.g.position.copy(hp);a.g.rotation.y=s[3];a.l.position.set(s[4],s[5],s[6]);a.r.position.set(s[7],s[8],s[9])}const pn=pans[p.peer];if(pn){pn.positionX.value=s[0];pn.positionY.value=s[1];pn.positionZ.value=s[2]}}
 if(ac?.listener.positionX){const h=wp(cam),f=new V(0,0,-1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));const l=ac.listener;l.positionX.value=h.x;l.positionY.value=h.y;l.positionZ.value=h.z;l.forwardX.value=f.x;l.forwardY.value=f.y;l.forwardZ.value=f.z}}
-let lastSend=0;function sendPresence(t){if(!room||t-lastSend<100)return;lastSend=t;const h=wp(cam),e=new THREE.Euler().setFromQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()),'YXZ'),y=e.y,rel=i=>fol[i].position.clone().sub(h).applyAxisAngle(UP,-y).toArray().map(v=>+v.toFixed(2));room.presence({s:[h.x,h.y,h.z,y,...rel(0),...rel(1),myCol].map(v=>typeof v==='number'?+v.toFixed(2):v)}).catch(()=>{})}
-async function toggleMic(){if(!mic){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});ac=ac||new AudioContext();ac.resume();Object.values(pcs).forEach(arm)}catch(e){toast('Microphone blocked');return}}else mic.getAudioTracks()[0].enabled=!mic.getAudioTracks()[0].enabled;const on=mic.getAudioTracks()[0].enabled;$('#mic').textContent=on?'Mute microphone':'Unmute microphone';$('#mic2').textContent=on?'Mic on':'Mic off';if(!room)toast('Voice chat needs the room connection')}
+let lastSend=0;function sendPresence(t){if(!room||mode!=='online'||t-lastSend<100)return;lastSend=t;const h=wp(cam),e=new THREE.Euler().setFromQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()),'YXZ'),y=e.y,rel=i=>fol[i].position.clone().sub(h).applyAxisAngle(UP,-y).toArray().map(v=>+v.toFixed(2));room.presence({s:[h.x,h.y,h.z,y,...rel(0),...rel(1),ST.hue].map(v=>typeof v==='number'?+v.toFixed(2):v)}).catch(()=>{})}
+async function toggleMic(){if(!mic){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});ac=ac||new AudioContext();ac.resume();Object.values(pcs).forEach(arm)}catch(e){toast('Microphone blocked');return}}else mic.getAudioTracks()[0].enabled=!mic.getAudioTracks()[0].enabled;const on=mic.getAudioTracks()[0].enabled;$('#mic').textContent=on?'Mute microphone':'Unmute microphone';$('#mic2').textContent=on?'Mic on':'Mic off';if(mode!=='online')toast('Mic ready. Join Online on the computer to talk');drawUI()}
 $('#mic').onclick=toggleMic;$('#mic2').onclick=toggleMic;
 // ---- Flow: loading screen, menu, start ----
 let running=false;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const tips=['Swing your arms like a gorilla to move.','Release a wall at speed to launch yourself.','Ice is slippery. Grab it with both hands to slow down.','Voice chat gets quieter the further away a critter is.','The tower top has the best view.'];
-(async()=>{$('#tip').textContent=tips[0];const steps=[['Planting the jungle',buildMap],['Loading the gorilla model',loadGLB],['Teaching critters to wander',buildBots],['Tuning arm-swing physics',()=>{}],['Warming up voice chat',initRoom]];let i=0;
+const tips=['Swing your arms to climb, grab and launch.','Use the computer by the spawn to change settings.','Release a wall at speed to launch yourself.','Icing is slippery: grab it with both hands to slow down.','Climb the big cake for the best view.'];
+(async()=>{$('#tip').textContent=tips[0];const steps=[['Baking Candy City',buildMap],['Loading the gorilla model',loadGLB],['Tuning arm-swing physics',()=>{}],['Setting up the computer',buildComputer]];let i=0;
 const ti=setInterval(()=>$('#tip').textContent=tips[++i%tips.length],2200);
 for(let n=0;n<steps.length;n++){$('#stage').textContent=steps[n][0]+'...';await sleep(50);await steps[n][1]();$('#fill').style.width=(n+1)/steps.length*100+'%';await sleep(550)}
 clearInterval(ti);$('#load').classList.add('out');$('#menu').hidden=false;setTimeout(()=>$('#load').hidden=true,650);
 const ok=await navigator.xr?.isSessionSupported('immersive-vr').catch(()=>false);$('#vr').disabled=!ok;$('#note').textContent=ok?'Headset found. Turn on voice chat first if you want to talk.':'No VR headset detected here. Desktop mode works with WASD, mouse and space.'})();
-COL.forEach((c,i)=>{const b=document.createElement('button');b.className='chip'+(i?'':' on');b.style.background='#'+c.toString(16).padStart(6,'0');b.setAttribute('aria-label','Colour '+(i+1));b.onclick=()=>{myCol=i;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on')};$('#chips').append(b)});
-function begin(){running=true;if(GLB&&!ava)ava=gorilla(myCol,true);fol.forEach(f=>f.visible=!ava);ac=ac||new AudioContext();ac.resume();$('#menu').hidden=true;$('#hud').hidden=false}
+function begin(){running=true;if(GLB&&!ava)ava=gorilla(ST.hue,true);fol.forEach(f=>f.visible=!ava);ac=ac||new AudioContext();ac.resume();$('#menu').hidden=true;$('#hud').hidden=false}
 $('#desk').onclick=()=>{begin();$('#c').requestPointerLock?.();toast('Click to look around')};
-$('#vr').onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);s.addEventListener('end',()=>{vrReady=false;running=false;lb.visible=lp.visible=false;$('#menu').hidden=false;$('#hud').hidden=true});$('#menu').hidden=true;await vrLoad();begin()}catch(e){$('#note').textContent='Could not start VR here. If this page is embedded, open it in its own tab.'}};
+$('#vr').onclick=async()=>{try{ac=ac||new AudioContext();ac.resume();const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);s.addEventListener('end',()=>{vrReady=false;running=false;lb.visible=lp.visible=false;$('#menu').hidden=false;$('#hud').hidden=true});$('#menu').hidden=true;await vrLoad();begin()}catch(e){$('#note').textContent='Could not start VR here. If this page is embedded, open it in its own tab.'}};
 // ---- In-headset loading screen: head-locked panel drawn over the world while VR starts ----
 const lc=document.createElement('canvas');lc.width=1024;lc.height=512;const lg=lc.getContext('2d'),lt=new THREE.CanvasTexture(lc);let lprog=0,dp=0,lmsg='';
 const lb=new THREE.Mesh(new THREE.SphereGeometry(10,16,12),new THREE.MeshBasicMaterial({color:0x2a0f63,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false})),lp=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:lt,transparent:true,depthTest:false,fog:false}));
 lb.renderOrder=998;lp.renderOrder=999;lp.position.z=-2;lb.visible=lp.visible=false;cam.add(lb,lp);
-function drawLoad(){const g=lg,f='"Lilita One",system-ui,sans-serif';g.clearRect(0,0,1024,512);g.fillStyle='#2a0f63';g.fillRect(0,0,1024,512);g.textAlign='center';g.font='110px '+f;g.fillStyle='#ff5a8a';g.fillText('CRITTER COMPANY',512,186);g.fillStyle='#ffc83d';g.fillText('CRITTER COMPANY',512,174);g.fillStyle='#0006';g.fillRect(162,250,700,44);g.fillStyle='#7ff0dc';g.fillRect(166,254,692*dp,36);g.fillStyle='#fff';g.font='40px '+f;g.fillText(lmsg,512,360);g.font='28px system-ui,sans-serif';g.fillText(tips[Math.floor(performance.now()/2500)%tips.length],512,430);lt.needsUpdate=true}
-async function vrLoad(){lb.visible=lp.visible=true;dp=lprog=0;const st=['Entering the treetops','Calibrating arm length','Fitting your gorilla','Spawning in'];for(let i=0;i<st.length;i++){lmsg=st[i]+'...';lprog=(i+1)/st.length;if(i===1){vrReady=false;vel.set(0,0,0);dolly.position.set(0,0,7)}await sleep(650)}await sleep(350);lb.visible=lp.visible=false}
+function drawLoad(){const g=lg,f='"Lilita One",system-ui,sans-serif';g.clearRect(0,0,1024,512);g.fillStyle='#2a0f63';g.fillRect(0,0,1024,512);g.textAlign='center';lolly(g,250,96,64);g.font='96px '+f;g.fillStyle='#ff5a8a';g.fillText('CANDY CITY',640,150);g.fillStyle='#ffc83d';g.fillText('CANDY CITY',640,140);g.fillStyle='#0006';g.fillRect(162,250,700,44);g.fillStyle='#7ff0dc';g.fillRect(166,254,692*dp,36);g.fillStyle='#fff';g.font='40px '+f;g.fillText(lmsg,512,360);g.font='28px system-ui,sans-serif';g.fillText(tips[Math.floor(performance.now()/2500)%tips.length],512,430);lt.needsUpdate=true}
+async function vrLoad(){lb.visible=lp.visible=true;dp=lprog=0;const st=['Entering Candy City','Calibrating arm length','Fitting your gorilla','Spawning in'];for(let i=0;i<st.length;i++){lmsg=st[i]+'...';lprog=(i+1)/st.length;if(i===1){vrReady=false;vel.set(0,0,0);dolly.position.set(0,0,7)}sfx('tick');await sleep(650)}await sleep(350);lb.visible=lp.visible=false;sfx('chime')}
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 const clock=new THREE.Clock();
-R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05)||.016,t=clock.elapsedTime;if(running&&dt>0){R.xr.isPresenting?vrLoco(dt):deskLoco(dt);avaUpdate();botsUpdate(dt,t);peersUpdate();sendPresence(t*1000)}else if(!running&&!R.xr.isPresenting)cam.rotation.y=Math.sin(t*.2)*.3;if(lb.visible){dp+=(lprog-dp)*.15;drawLoad()}R.render(S,cam)});
+R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05)||.016,t=clock.elapsedTime;if(running&&dt>0){R.xr.isPresenting?vrLoco(dt):deskLoco(dt);avaUpdate();botsUpdate(dt,t);pokeUpdate();peersUpdate();sendPresence(t*1000)}else if(!running&&!R.xr.isPresenting)cam.rotation.y=Math.sin(t*.2)*.3;if(lb.visible){dp+=(lprog-dp)*.15;drawLoad()}R.render(S,cam)});
 </script></body></html>
