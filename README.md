@@ -9,6 +9,15 @@ The CandyGorilla avatar was rebuilt with a proper 12-bone rig so the model's arm
 - **Head locked to the headset** — the head bone is pinned to the camera position and rotation every frame (the old code double-counted the camera offset and parked the head at the world origin)
 - **Body tracking** — torso follows head yaw, leans toward your hands, chest pitches with your look direction
 
+## Avatar rig v3 — speech, jump & climb fixes (Nov 2026)
+
+- **Mouth lip-sync while speaking** — the Jaw and Tongue bones from the mouth rig now animate from microphone level (turn the Mic on), plus the shader mouth; faster attack, smooth close
+- **VR grounding fixed** — the body probe reaches your feet now, so you stand at proper height instead of sinking into the floor (this is what made the body look broken)
+- **Jump works** — press A or X (right/left hand) while on the ground, GT-style ~1.8 m hop
+- **Pinch climb fixed** — grabbing is more forgiving (proximity latch, bigger grab radius) and your head collision no longer blocks you while pulling up a wall
+- **Faster** — arm-swing speed x1.23, launch cap 7.2 -> 9.5, reach 1.05 -> 1.15 m, desktop run 6.5 -> 8.5 m/s
+- **Monitor no longer glitches** — the kiosk screen only redraws when something actually changed (hover no longer re-uploads the texture every frame)
+
 ### Bones (12)
 
 ```
