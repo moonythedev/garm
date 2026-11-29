@@ -28,9 +28,14 @@ Root -> RightUpperArm -> RightLowerArm -> RightHand
 
 All arm vertices are weighted along the chain (smooth elbow blend, deltoid glued to the torso), head is 100% bound above the neck line.
 
-### Updating
+## Map v4 — Animal Company style world + lobby (Nov 2026)
 
-`index.html` has the new model embedded (base64). `CandyGorilla.glb` is the canonical standalone copy of the same model.
+- **New map** — grassy meadows, low-poly trees, mushrooms, rocks, flowers, grass tufts, dirt paths, a pond with lily pads and cattails, a lookout plateau with stairs, a crystal mine with glowing gems and torches, hedge borders, forest horizon, puffy clouds — all canvas-textured, no external assets
+- **Lobby** — you spawn inside a wooden cabin with a sofa, a rug, ceiling lamp, window, ANIMAL CO. poster, trophy shelf, and the settings computer
+- **Working mirror** — a real-time Reflector mirror on the lobby wall shows your full gorilla (the head-cull shader now keys off the per-camera position, so reflections keep the head)
+- **Player-body sink fixed** — floor collisions now always push the dolly out (the v3 correction only applied in VR and was height-capped, so the player slowly sank into the ground everywhere)
+- **Ambient sounds** — synthesized bird chirps + soft wind start when the game begins
+- **Smaller page** — the GLB is now fetched from `CandyGorilla.glb` instead of being embedded as base64: index.html went from ~852 KB to ~48 KB
 
 ## Credits
 
